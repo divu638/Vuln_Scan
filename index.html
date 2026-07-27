@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NYXGUARD // Advanced Recon</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Inter:wght@300;400;500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- Ambient background effects -->
+<div class="cyber-bg"></div>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<!-- HUD Overlays -->
+<div class="hud-corner top-left"></div>
+<div class="hud-corner top-right"></div>
+<div class="hud-corner bottom-left"></div>
+<div class="hud-corner bottom-right"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--neon-cyan)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 5px var(--neon-cyan));">
+        <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+        <circle cx="12" cy="12" r="3"></circle>
+        <line x1="12" y1="2" x2="12" y2="22"></line>
+        <line x1="2" y1="8.5" x2="22" y2="15.5"></line>
+        <line x1="2" y1="15.5" x2="22" y2="8.5"></line>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <span class="brand-name">NYXGUARD</span>
+      <span class="brand-sub">VULNERABILITY SCANNER v3.3</span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="sys-time" id="sysTime">00:00:00</div>
+    <div class="topbar-status" id="apiStatus">
+      <span class="status-pulse"></span> <span class="status-text">CONNECTING...</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="target-acquisition">
+      <div class="glitch-wrapper">
+        <h1 class="glitch" data-text="START SECURITY AUDIT">START SECURITY AUDIT</h1>
+      </div>
+      <p class="hero-copy">
+        Run an advanced external security audit on your domain or IP address. NYXGUARD analyzes HTTP security headers, TLS certificate health, WAF configuration, and risky open ports.
+        <span class="warning-text">⚠️ Warning: Only scan systems you own or have explicit permission to test.</span>
+      </p>
+
+      <form id="scanForm" class="scan-form" autocomplete="off">
+        <div class="input-wrap">
+          <span class="input-prefix">🌐 TARGET URL:</span>
+          <input
+            type="text"
+            id="targetInput"
+            name="target"
+            placeholder="_"
+            required
+            spellcheck="false"
+          />
+          <div class="input-glow"></div>
+        </div>
+        <button type="submit" id="scanBtn" class="scan-btn cyber-button">
+          <span class="btn-bracket left">[</span>
+          <span class="scan-btn-label">RUN_SCAN</span>
+          <span class="btn-bracket right">]</span>
+        </button>
+      </form>
+      <p class="error-msg" id="errorMsg" role="alert"></p>
+    </div>
+  </section>
+
+  <section class="console-section" id="consoleSection" hidden>
+    <div class="panel-label">
+      <span class="label-decor">//</span> 01_LIVE_TELEMETRY
+    </div>
+    <div class="console-wrapper">
+      <div class="console-header">
+        <span>SESSION: STDIN</span>
+        <span>ENCRYPTION: AES-256</span>
+      </div>
+      <div class="console" id="consoleLog" aria-live="polite">
+        <!-- Log lines go here -->
+      </div>
+      <div class="console-cursor">_</div>
+    </div>
+  </section>
+
+  <section class="results" id="results" hidden>
+    <div class="panel-label">
+      <span class="label-decor">//</span> 02_RECON_REPORT
+    </div>
+
+    <div class="report-header cyber-panel">
+      
+      <!-- New Tech HUD Gauge -->
+      <div class="hud-gauge-container">
+        <svg viewBox="0 0 200 200" class="hud-gauge" id="gaugeSvg">
+          <!-- Outer decorative rings -->
+          <circle cx="100" cy="100" r="95" class="ring-outer" stroke-dasharray="2 6" />
+          <circle cx="100" cy="100" r="85" class="ring-inner" stroke-dasharray="10 15" />
+          <!-- Main Track -->
+          <circle cx="100" cy="100" r="70" class="gauge-track" />
+          <!-- Fill Track -->
+          <circle cx="100" cy="100" r="70" class="gauge-fill" id="gaugeFill" />
+        </svg>
+        <div class="gauge-center">
+          <span class="gauge-grade glitch-grade" id="gaugeGrade">-</span>
+          <span class="gauge-score" id="gaugeScore">-- / 100</span>
+          <span class="gauge-label">THREAT_LEVEL</span>
+        </div>
+      </div>
+
+      <div class="report-meta">
+        <div class="target-title-wrapper">
+          <div class="target-icon">⌖</div>
+          <h2 id="reportTarget">TARGET_HOST</h2>
+        </div>
+        <p class="report-sub" id="reportSub">AWAITING SCAN DATA...</p>
+        
+        <div class="counts-grid" id="counts">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- NEW: Advanced Info Panel -->
+        <div id="advancedInfo" style="margin-top:20px; display:flex; gap:16px; flex-wrap:wrap; display:none;">
+          <div style="background:rgba(0, 240, 255, 0.05); border:1px solid var(--border-dim); padding:10px 16px; font-family:var(--mono);">
+            <div style="font-size:10px; color:var(--text-dim); letter-spacing:0.1em; margin-bottom:4px;">SERVER_LOCATION</div>
+            <div style="font-size:13px; color:var(--neon-cyan); display:flex; align-items:center; gap:8px;">
+              <span id="geoFlag">🌍</span> <span id="geoText">LOCATING...</span>
+            </div>
+            <div id="geoIsp" style="font-size:11px; color:var(--text-faint); margin-top:4px;"></div>
+          </div>
+          
+          <div id="wafBadge" style="background:rgba(255, 184, 0, 0.1); border:1px solid var(--neon-amber); padding:10px 16px; font-family:var(--mono); display:none;">
+            <div style="font-size:10px; color:var(--neon-amber); letter-spacing:0.1em; margin-bottom:4px; display:flex; align-items:center; gap:6px;">
+              <span class="status-pulse" style="background:var(--neon-amber)"></span> WAF_DETECTED
+            </div>
+            <div id="wafName" style="font-size:13px; color:#fff;"></div>
+          </div>
+        </div>
+
+        <button id="downloadBtn" class="cyber-button" style="margin-top:24px; display:none;">
+          <span class="btn-bracket left">[</span>
+          <span class="scan-btn-label">DOWNLOAD_REPORT_CSV</span>
+          <span class="btn-bracket right">]</span>
+        </button>
+
+      </div>
+    </div>
+
+    <div class="panels">
+      <div class="cyber-panel findings-panel" id="findingsPanel">
+        <div class="panel-title">
+          <span class="pulse-dot"></span> DETECTED_VULNERABILITIES
+        </div>
+        <div class="findings-list" id="findingsList"></div>
+      </div>
+
+      <div class="cyber-panel grid-panel">
+        <div class="panel-title">
+          <span class="pulse-dot"></span> PORT_EXPOSURE
+        </div>
+        <div class="ports-grid" id="portsGrid"></div>
+      </div>
+
+      <div class="cyber-panel grid-panel">
+        <div class="panel-title">
+          <span class="pulse-dot"></span> TLS_INTEGRITY
+        </div>
+        <div class="tls-info" id="tlsInfo"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-grid"></div>
+  <p>NYXGUARD V3.3 // PROFESSIONAL VULNERABILITY SCANNER</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
