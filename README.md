@@ -22,39 +22,36 @@ score and A–F grade.
 
 ```
 vuln-scanner/
-├── backend/
-│   ├── server.js       # Express API (POST /api/scan, GET /api/health)
-│   ├── scanner.js       # All scanning/check logic
-│   └── package.json
-└── frontend/
-    ├── index.html        # Dashboard UI
-    ├── style.css
-    └── script.js         # Calls the API, renders the report
+├── server.js       # Express API (POST /api/scan, GET /api/health)
+├── scanner.js      # All scanning/check logic
+├── package.json
+├── index.html      # Dashboard UI
+├── style.css
+└── script.js       # Calls the API, renders the report
 ```
+
+> The backend serves the frontend as static files — there is no separate
+> frontend server needed. Everything runs from the same process.
 
 ## Running it
 
-**1. Backend**
 ```bash
-cd backend
-npm install
-npm start
-# → API listening on http://localhost:4000
+npm install       # first time only
+npm start         # → http://localhost:4000
 ```
 
-**2. Frontend**
-The frontend is plain HTML/CSS/JS, no build step. Just open it with any
-static file server (or double-click `index.html`), e.g.:
+For development (auto-restarts on file changes):
+
 ```bash
-cd frontend
-npx serve .
-# or: python3 -m http.server 5500
+npm run dev
 ```
 
-If your backend runs on a different host/port, update `API_BASE` at the top
-of `frontend/script.js`.
+Then open **http://localhost:4000** in your browser.
 
-## How it works (backend)
+If port `4000` is already in use, the server will automatically try `4001`,
+`4002`, etc. — check the terminal output for the actual port.
+
+## How it works
 
 - `net.Socket` connections with a timeout implement the port scan.
 - `https`/`http` requests fetch response headers, which are matched against a
